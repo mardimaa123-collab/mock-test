@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मॉक टेस्ट (5 सेक्शन) - ऑनलाइन परीक्षा पोर्टल</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Noto Sans Devanagari for crisp Hindi typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        button {
+            touch-action: manipulation;
+        }
+        /* Custom scrollbar for smooth aesthetics */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hide scrollbar on section tabs bar while keeping scroll functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle pulse for active timer warning */
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .timer-warning {
+            animation: pulse-soft 1.5s ease-in-out infinite;
+        }
+        /* Answered & Marked for Review indicator badge */
+        .status-answered-review {
+            position: relative;
+        }
+        .status-answered-review::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+            width: 9px;
+            height: 9px;
+            background-color: #22c55e;
+            border: 2px solid #ffffff;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen min-h-[100dvh] flex flex-col overflow-x-hidden">
+
+    <!-- ================================================================ -->
+    <!-- 1. लॉगिन / स्टार्ट स्क्रीन (LOGIN / START SCREEN)                  -->
+    <!-- ================================================================ -->
+    <div id="login-screen" class="min-h-screen min-h-[100dvh] flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-blue-50">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-8 text-white text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
+                    <i data-lucide="file-text" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">ऑनलाइन मॉक टेस्ट पोर्टल</h1>
+                <p class="text-indigo-100 text-sm mt-1">5 सेक्शन • रैंडम प्रश्न क्रम • लाइव विश्लेषण</p>
+            </div>
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <p class="text-slate-500">कुल सेक्शन</p>
+                        <p class="text-base font-bold text-slate-900 mt-0.5">5</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <p class="text-slate-500">कुल प्रश्न</p>
+                        <p id="login-total-q" class="text-base font-bold text-slate-900 mt-0.5">15</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <p class="text-slate-500">कुल समय</p>
+                        <p class="text-base font-bold text-slate-900 mt-0.5">90:00</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="candidate-name" class="block text-sm font-semibold text-slate-700 mb-1.5">आपका नाम (Candidate Name)</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="candidate-name" type="text" placeholder="उदाहरण: राहुल कुमार" class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm sm:text-base transition" />
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <i data-lucide="shuffle" class="w-4 h-4 text-indigo-600"></i>
+                        <span>महत्वपूर्ण निर्देश:</span>
+                    </p>
+                    <p>• हर बार लॉगिन या टेस्ट शुरू करने पर प्रत्येक सेक्शन के प्रश्न <strong>रैंडम क्रम</strong> में आएंगे।</p>
+                    <p>• प्रश्न पैलेट में आप सक्रिय सेक्शन के सभी प्रश्न नंबर और रिव्यु के लिए मार्क किए गए प्रश्न देख सकते हैं।</p>
+                </div>
+
+                <button onclick="startNewTest()" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                    <span>टेस्ट शुरू करें</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- 2. टॉप हेडर, टाइमर और सेक्शन टैब्स (HEADER, TIMER & TABS)         -->
+    <!-- ================================================================ -->
+    <header id="app-header" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Test Title -->
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i data-lucide="file-text" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-sm sm:text-lg font-bold text-slate-900 truncate">मॉक टेस्ट (5 सेक्शन)</h1>
+                    <p id="header-user-name" class="text-xs text-slate-500 hidden sm:block truncate">परीक्षार्थी: अतिथि</p>
+                </div>
+            </div>
+
+            <!-- Timer & Submit Button -->
+            <div class="flex items-center gap-1.5 sm:gap-4 shrink-0">
+                <!-- Live Countdown Timer -->
+                <div id="timer-box" class="flex items-center gap-1 sm:gap-2 bg-slate-100 border border-slate-200 px-2 sm:px-3 py-1.5 rounded-xl font-semibold text-slate-700 text-xs sm:text-base">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-indigo-600"></i>
+                    <span id="timer-display" class="tabular-nums tracking-wide">90:00</span>
+                </div>
+
+                <!-- Mobile Palette Toggle Button -->
+                <button id="mobile-palette-btn" onclick="toggleMobilePalette()" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition" title="प्रश्न पैलेट देखें">
+                    <i data-lucide="layout-grid" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+
+                <!-- Submit Button -->
+                <button id="header-submit-btn" onclick="openSubmitModal()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-xl shadow-sm hover:shadow transition text-xs sm:text-base flex items-center gap-1.5">
+                    <span>सबमिट</span>
+                    <i data-lucide="check-circle" class="w-4 h-4 hidden sm:block"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Tabs Navigation -->
+        <div class="bg-slate-50 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="section-tabs" class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar">
+                    <!-- Tabs rendered dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- 3. मुख्य क्विज़ एरिया (MAIN QUIZ AREA & QUESTION PALETTE)          -->
+    <!-- ================================================================ -->
+    <main id="app-main" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <!-- Active Quiz Grid -->
+        <div id="quiz-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+            
+            <!-- Left/Center: Main Question Area -->
+            <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <!-- Question Header Bar -->
+                <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span id="current-q-badge" class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-sm border border-indigo-100">
+                            प्रश्न 1
+                        </span>
+                        <span id="current-section-label" class="text-sm font-semibold text-slate-600">
+                            सेक्शन 1: गणित
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-medium">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">+1 सही</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-100">0 गलत</span>
+                        <span id="current-status-pill" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">अटेम्प्ट नहीं किया</span>
+                    </div>
+                </div>
+
+                <!-- Question Text & Options -->
+                <div class="p-4 sm:p-7 flex-1">
+                    <h2 id="question-text" class="text-base sm:text-xl font-semibold text-slate-900 leading-relaxed mb-4 sm:mb-6">
+                        <!-- Question text injected via JS -->
+                    </h2>
+
+                    <!-- Options Container -->
+                    <div id="options-container" class="space-y-2.5 sm:space-y-3">
+                        <!-- 4 selectable option cards injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Bottom Action Buttons Bar -->
+                <div class="px-3 sm:px-6 py-3 sm:py-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
+                    <!-- Secondary Actions -->
+                    <div class="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                        <button id="prev-btn" onclick="goToPrevious()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            <span>पिछला</span>
+                        </button>
+                        <button id="clear-btn" onclick="clearResponse()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 border border-slate-300 font-semibold text-xs sm:text-sm transition">
+                            विकल्प हटाएँ
+                        </button>
+                    </div>
+
+                    <!-- Primary Actions -->
+                    <div class="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                        <button id="review-btn" onclick="markForReviewAndNext()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="bookmark" class="w-4 h-4 shrink-0"></i>
+                            <span class="truncate">रिव्यु</span>
+                        </button>
+                        <button id="save-next-btn" onclick="saveAndNext()" class="px-3 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                            <span>सेव और अगला</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 shrink-0"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Question Palette & Status Sidebar -->
+            <aside id="palette-sidebar" class="hidden lg:block lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-32">
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">प्रश्न पैलेट (Question Palette)</h3>
+                        <p class="text-xs text-slate-500">किसी भी प्रश्न नंबर पर सीधे जाने के लिए क्लिक करें</p>
+                    </div>
+                </div>
+
+                <!-- Live Summary Stats -->
+                <div class="p-4 border-b border-slate-100 space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5 text-sm">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+                            <span class="text-slate-600 font-medium">कुल प्रश्न</span>
+                            <span id="stat-total" class="font-bold text-slate-900">15</span>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
+                            <span class="text-emerald-700 font-medium">सेव किए गए</span>
+                            <span id="stat-answered" class="font-bold text-emerald-700">0</span>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-xl p-2.5 flex items-center justify-between">
+                            <span class="text-purple-700 font-medium">रिव्यु के लिए</span>
+                            <span id="stat-review" class="font-bold text-purple-700">0</span>
+                        </div>
+                        <div class="bg-slate-100 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+                            <span class="text-slate-600 font-medium">बाकी</span>
+                            <span id="stat-remaining" class="font-bold text-slate-700">15</span>
+                        </div>
+                    </div>
+
+                    <!-- Explicitly List Marked for Review Question Numbers -->
+                    <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3">
+                        <p class="text-xs font-bold text-purple-800 flex items-center gap-1.5 mb-1">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                            <span>रिव्यु के लिए मार्क किए गए प्रश्न:</span>
+                        </p>
+                        <p id="review-list-text" class="text-xs text-purple-700 leading-relaxed font-medium">कोई नहीं</p>
+                    </div>
+                </div>
+
+                <!-- Active Section Numbered Question Grid -->
+                <div class="p-4 sm:p-5 border-b border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 id="palette-active-section-title" class="text-sm font-bold text-slate-800">सेक्शन 1: गणित</h4>
+                        <span id="palette-active-section-count" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">0 / 3 सेव</span>
+                    </div>
+                    <div id="palette-grid" class="grid grid-cols-5 gap-2 max-h-72 overflow-y-auto pr-1">
+                        <!-- Numbered buttons (1, 2, 3... up to N) generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Color Coding Legend -->
+                <div class="px-5 py-4 bg-slate-50 space-y-2.5 text-xs text-slate-600">
+                    <p class="font-bold text-slate-700 uppercase tracking-wider text-[11px] mb-1">रंग संकेत (Legend)</p>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-slate-300 text-slate-700 font-bold flex items-center justify-center shrink-0">1</span>
+                        <span>अटेम्प्ट नहीं किया (Not Attempted)</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                        <span>सेव किया गया (Answered & Saved)</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-purple-600 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                        <span>रिव्यु के लिए मार्क (Marked for Review)</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-purple-600 text-white font-bold flex items-center justify-center shrink-0 status-answered-review">4</span>
+                        <span>सेव और रिव्यु दोनों (Answered & Review)</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- 4. रिज़ल्ट और विश्लेषण स्क्रीन (RESULT & ANALYSIS SCREEN)          -->
+        <!-- ================================================================ -->
+        <div id="result-screen" class="hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+                <!-- Result Hero Banner -->
+                <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white px-6 py-8 sm:p-10 text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-1">परीक्षा सफलतापूर्वक सबमिट हुई!</h2>
+                    <p class="text-indigo-100 text-sm sm:text-base">यहाँ आपके प्रदर्शन का विस्तृत विश्लेषण है</p>
+                </div>
+
+                <!-- Score Summary Cards -->
+                <div class="p-5 sm:p-8">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-semibold text-indigo-600 mb-1">कुल स्कोर</p>
+                            <p id="res-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0/5</p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-semibold text-emerald-600 mb-1">सही उत्तर</p>
+                            <p id="res-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</p>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-semibold text-rose-600 mb-1">गलत उत्तर</p>
+                            <p id="res-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0</p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-semibold text-amber-700 mb-1">सटीकता (Accuracy)</p>
+                            <p id="res-accuracy" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Section-wise Breakdown & Answer Review -->
+                    <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span>सेक्शन-वार समीक्षा और सही उत्तर</span>
+                    </h3>
+
+                    <div id="result-breakdown" class="space-y-3 mb-8">
+                        <!-- Generated via JS -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 border-t border-slate-100">
+                        <button onclick="restartTest()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                            <span>पुनः प्रयास करें (नए रैंडम क्रम के साथ)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- 5. मोबाइल ड्रॉअर, सबमिट मोडल और टोस्ट (MODALS & DRAWERS)           -->
+    <!-- ================================================================ -->
+    <!-- Mobile Palette Drawer Overlay -->
+    <div id="mobile-palette-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden" onclick="toggleMobilePalette()"></div>
+    <div id="mobile-palette-drawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 lg:hidden flex flex-col">
+        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">प्रश्न पैलेट</h3>
+            <button onclick="toggleMobilePalette()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div id="mobile-palette-content" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Mirrored via JS -->
+        </div>
+    </div>
+
+    <!-- Submit Confirmation Modal -->
+    <div id="submit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+            <div class="px-6 py-5 border-b border-slate-100 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">क्या आप टेस्ट सबमिट करना चाहते हैं?</h3>
+                    <p class="text-xs text-slate-500">सबमिट करने के बाद आप उत्तर नहीं बदल सकेंगे।</p>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-3 gap-2.5 text-center mb-6">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <p class="text-xs text-emerald-700 font-medium">सेव किए गए</p>
+                        <p id="modal-answered" class="text-xl font-bold text-emerald-700 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-xl p-3">
+                        <p class="text-xs text-purple-700 font-medium">रिव्यु</p>
+                        <p id="modal-review" class="text-xl font-bold text-purple-700 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-slate-100 border border-slate-200 rounded-xl p-3">
+                        <p class="text-xs text-slate-600 font-medium">बाकी</p>
+                        <p id="modal-remaining" class="text-xl font-bold text-slate-700 mt-0.5">5</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2.5">
+                    <button onclick="closeSubmitModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        वापस जाएँ
+                    </button>
+                    <button onclick="submitTest()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                        हाँ, सबमिट करें
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        संदेश
+    </div>
+
+    <script>
+        /* ================================================================
+         * A. प्रश्न बैंक / डेटा (SECTION-WISE QUESTION POOLS)
+         *    यहाँ हर सेक्शन में आसानी से 25+ प्रश्न जोड़े जा सकते हैं।
+         * ================================================================ */
+        const sectionPools = [
+            {
+                key: "math",
+                section: "सेक्शन 1: गणित",
+                shortSection: "गणित",
+                questions: [
+                    { question: "यदि किसी वस्तु को ₹450 में बेचने पर 10% की हानि होती है, तो उस वस्तु का क्रय मूल्य क्या होगा?", options: ["₹495", "₹500", "₹510", "₹480"], correctIndex: 1 },
+                    { question: "एक ट्रेन 60 किमी/घंटा की गति से 3 घंटे में कितनी दूरी तय करेगी?", options: ["120 किमी", "150 किमी", "180 किमी", "200 किमी"], correctIndex: 2 },
+                    { question: "यदि 12 पुरुष किसी काम को 8 दिन में पूरा करते हैं, तो 6 पुरुष उसी काम को कितने दिन में पूरा करेंगे?", options: ["12 दिन", "14 दिन", "16 दिन", "18 दिन"], correctIndex: 2 },
+                    { question: "25% का भिन्न (Fraction) रूप क्या होगा?", options: ["1/2", "1/4", "1/5", "3/4"], correctIndex: 1 },
+                    { question: "यदि एक संख्या का 20%, 40 है, तो वह संख्या क्या होगी?", options: ["160", "180", "200", "220"], correctIndex: 2 },
+                    { question: "₹1000 पर 10% वार्षिक दर से 2 वर्ष का साधारण ब्याज क्या होगा?", options: ["₹100", "₹150", "₹200", "₹250"], correctIndex: 2 },
+                    { question: "एक वर्ग की भुजा 8 सेमी है, तो उसका क्षेत्रफल क्या होगा?", options: ["32 वर्ग सेमी", "48 वर्ग सेमी", "64 वर्ग सेमी", "72 वर्ग सेमी"], correctIndex: 2 },
+                    { question: "एक आयत की लंबाई 12 सेमी और चौड़ाई 5 सेमी है, तो उसका परिमाप क्या होगा?", options: ["30 सेमी", "34 सेमी", "60 सेमी", "17 सेमी"], correctIndex: 1 },
+                    { question: "15, 25, 35, 45 का औसत (Average) क्या होगा?", options: ["25", "30", "35", "40"], correctIndex: 1 },
+                    { question: "यदि x + 7 = 15 हो, तो x का मान क्या होगा?", options: ["6", "7", "8", "9"], correctIndex: 2 },
+                    { question: "250 का 40% कितना होगा?", options: ["80", "90", "100", "120"], correctIndex: 2 },
+                    { question: "एक त्रिभुज के तीनों कोणों का योग कितना होता है?", options: ["90°", "180°", "270°", "360°"], correctIndex: 1 },
+                    { question: "12 और 18 का महत्तम समापवर्तक (HCF) क्या है?", options: ["3", "4", "6", "9"], correctIndex: 2 },
+                    { question: "4 और 6 का लघुत्तम समापवर्त्य (LCM) क्या है?", options: ["8", "12", "18", "24"], correctIndex: 1 },
+                    { question: "₹500 की वस्तु ₹600 में बेची गई, तो लाभ प्रतिशत क्या होगा?", options: ["10%", "15%", "20%", "25%"], correctIndex: 2 },
+                    { question: "144 का वर्गमूल (Square Root) क्या होगा?", options: ["10", "11", "12", "14"], correctIndex: 2 },
+                    { question: "5 का घन (Cube) क्या होगा?", options: ["25", "75", "100", "125"], correctIndex: 3 },
+                    { question: "यदि 3 पेन की कीमत ₹45 है, तो 7 पेन की कीमत क्या होगी?", options: ["₹90", "₹100", "₹105", "₹115"], correctIndex: 2 },
+                    { question: "एक वृत्त की त्रिज्या 7 सेमी है, तो उसकी परिधि क्या होगी? (π = 22/7)", options: ["22 सेमी", "44 सेमी", "88 सेमी", "154 सेमी"], correctIndex: 1 },
+                    { question: "72 किमी/घंटा को मीटर/सेकंड में बदलने पर मान क्या होगा?", options: ["15 मी/से", "18 मी/से", "20 मी/से", "25 मी/से"], correctIndex: 2 },
+                    { question: "0.75 को प्रतिशत में कैसे लिखा जाएगा?", options: ["7.5%", "75%", "0.75%", "750%"], correctIndex: 1 },
+                    { question: "प्रथम 5 विषम संख्याओं का योग क्या होगा?", options: ["15", "20", "25", "30"], correctIndex: 2 },
+                    { question: "यदि A : B = 2 : 3 और B : C = 3 : 4 हो, तो A : C क्या होगा?", options: ["1 : 2", "2 : 3", "3 : 4", "1 : 3"], correctIndex: 0 },
+                    { question: "1000 मीटर बराबर कितने किलोमीटर होते हैं?", options: ["0.1 किमी", "1 किमी", "10 किमी", "100 किमी"], correctIndex: 1 },
+                    { question: "किसी संख्या का 50% यदि 45 है, तो उस संख्या का 100% क्या होगा?", options: ["80", "85", "90", "95"], correctIndex: 2 }
+                ]
+            },
+            {
+                key: "reasoning",
+                section: "सेक्शन 2: रीजनिंग",
+                shortSection: "रीजनिंग",
+                questions: [
+                    { question: "निम्नलिखित श्रृंखला में अगला पद क्या होगा? 3, 6, 12, 24, ?", options: ["36", "42", "48", "54"], correctIndex: 2 },
+                    { question: "यदि CAT = 24 और BAT = 23 हो, तो DOG का मान क्या होगा?", options: ["24", "26", "28", "30"], correctIndex: 1 },
+                    { question: "विषम शब्द का चयन करें:", options: ["सेब", "आम", "आलू", "केला"], correctIndex: 2 },
+                    { question: "श्रृंखला पूरी करें: 2, 5, 10, 17, 26, ?", options: ["35", "36", "37", "38"], correctIndex: 2 },
+                    { question: "यदि 'पृथ्वी' को 'आकाश' कहा जाए, 'आकाश' को 'जल', 'जल' को 'वायु', तो मछली कहाँ रहेगी?", options: ["आकाश", "वायु", "जल", "पृथ्वी"], correctIndex: 1 },
+                    { question: "राम की माँ के पिता की इकलौती बेटी का राम से क्या संबंध है?", options: ["बहन", "माँ", "मौसी", "दादी"], correctIndex: 1 },
+                    { question: "विषम संख्या चुनें:", options: ["9", "16", "25", "32"], correctIndex: 3 },
+                    { question: "अंग्रेजी वर्णमाला में A का स्थान 1 है, तो M का स्थान क्या होगा?", options: ["12", "13", "14", "15"], correctIndex: 1 },
+                    { question: "घड़ी में 3:00 बजे घंटे और मिनट की सुई के बीच कितने डिग्री का कोण बनता है?", options: ["60°", "90°", "120°", "180°"], correctIndex: 1 },
+                    { question: "यदि कल बुधवार था, तो आने वाला कल क्या होगा?", options: ["गुरुवार", "शुक्रवार", "शनिवार", "रविवार"], correctIndex: 1 },
+                    { question: "पक्षी : पंख :: मछली : ?", options: ["पैर", "गिल/पंख (Fin)", "पूंछ", "चोंच"], correctIndex: 1 },
+                    { question: "डॉक्टर : अस्पताल :: शिक्षक : ?", options: ["दुकान", "विद्यालय", "न्यायालय", "बैंक"], correctIndex: 1 },
+                    { question: "श्रृंखला पूरी करें: 10, 20, 30, 50, 80, ?", options: ["110", "120", "130", "140"], correctIndex: 2 },
+                    { question: "A पूर्व की ओर चल रहा है, वह दाएँ मुड़ता है। अब वह किस दिशा में जा रहा है?", options: ["उत्तर", "दक्षिण", "पश्चिम", "पूर्व"], correctIndex: 1 },
+                    { question: "विषम चुनें:", options: ["जनवरी", "मार्च", "अप्रैल", "मई"], correctIndex: 2 },
+                    { question: "पुस्तक : पृष्ठ :: दीवार : ?", options: ["ईंट", "छत", "दरवाजा", "खिड़की"], correctIndex: 0 },
+                    { question: "एक पंक्ति में राम का स्थान बाएँ से 5वाँ और दाएँ से 7वाँ है। पंक्ति में कुल कितने लोग हैं?", options: ["10", "11", "12", "13"], correctIndex: 1 },
+                    { question: "यदि PEN को QFO लिखा जाता है, तो BOOK को क्या लिखा जाएगा?", options: ["CPPL", "CPQL", "BPPL", "CNPL"], correctIndex: 0 },
+                    { question: "विषम चुनें:", options: ["गंगा", "यमुना", "हिमालय", "कावेरी"], correctIndex: 2 },
+                    { question: "श्रृंखला पूरी करें: A, C, E, G, ?", options: ["H", "I", "J", "K"], correctIndex: 1 },
+                    { question: "गाय : दूध :: मुर्गी : ?", options: ["मांस", "अंडा", "ऊन", "पंख"], correctIndex: 1 },
+                    { question: "सूर्य : दिन :: चंद्रमा : ?", options: ["तारा", "रात", "प्रकाश", "सुबह"], correctIndex: 1 },
+                    { question: "यदि 5 + 3 = 16, 4 + 2 = 12, तो 6 + 4 = ?", options: ["18", "20", "22", "24"], correctIndex: 1 },
+                    { question: "निम्न में कौन-सा लीप वर्ष (Leap Year) है?", options: ["2021", "2022", "2023", "2024"], correctIndex: 3 },
+                    { question: "विषम शब्द का चयन करें:", options: ["कार", "बस", "साइकिल", "हवाई जहाज"], correctIndex: 3 }
+                ]
+            },
+            {
+                key: "gk",
+                section: "सेक्शन 3: सामान्य ज्ञान",
+                shortSection: "सामान्य ज्ञान",
+                questions: [
+                    { question: "भारतीय संविधान को संविधान सभा द्वारा कब अंगीकृत किया गया था?", options: ["26 जनवरी 1950", "15 अगस्त 1947", "26 नवंबर 1949", "2 अक्टूबर 1949"], correctIndex: 2 },
+                    { question: "भारत की सबसे लंबी नदी कौन-सी है?", options: ["यमुना", "गोदावरी", "गंगा", "नर्मदा"], correctIndex: 2 },
+                    { question: "'जय जवान, जय किसान' का नारा किसने दिया था?", options: ["महात्मा गांधी", "लाल बहादुर शास्त्री", "जवाहरलाल नेहरू", "सुभाष चंद्र बोस"], correctIndex: 1 },
+                    { question: "भारत के प्रथम राष्ट्रपति कौन थे?", options: ["डॉ. राजेंद्र प्रसाद", "डॉ. राधाकृष्णन", "महात्मा गांधी", "सरदार पटेल"], correctIndex: 0 },
+                    { question: "विश्व पर्यावरण दिवस कब मनाया जाता है?", options: ["5 जून", "15 अगस्त", "2 अक्टूबर", "1 मई"], correctIndex: 0 },
+                    { question: "भारत का राष्ट्रीय पक्षी कौन-सा है?", options: ["कबूतर", "मोर", "गरुड़", "तोता"], correctIndex: 1 },
+                    { question: "सूर्य के सबसे निकट का ग्रह कौन-सा है?", options: ["शुक्र", "पृथ्वी", "बुध", "मंगल"], correctIndex: 2 },
+                    { question: "ताजमहल किस शहर में स्थित है?", options: ["दिल्ली", "आगरा", "जयपुर", "लखनऊ"], correctIndex: 1 },
+                    { question: "पानीपत का प्रथम युद्ध कब हुआ था?", options: ["1526", "1556", "1761", "1857"], correctIndex: 0 },
+                    { question: "भारत का राष्ट्रीय पशु कौन-सा है?", options: ["शेर", "हाथी", "बाघ", "चीता"], correctIndex: 2 },
+                    { question: "भारत के संविधान का जनक किसे कहा जाता है?", options: ["डॉ. भीमराव अंबेडकर", "महात्मा गांधी", "जवाहरलाल नेहरू", "राजेंद्र प्रसाद"], correctIndex: 0 },
+                    { question: "विश्व का सबसे बड़ा महाद्वीप कौन-सा है?", options: ["अफ्रीका", "एशिया", "यूरोप", "ऑस्ट्रेलिया"], correctIndex: 1 },
+                    { question: "भारत में 'हरित क्रांति' का जनक किसे कहा जाता है?", options: ["एम. एस. स्वामीनाथन", "वर्गीज कुरियन", "सी. वी. रमन", "होमी भाभा"], correctIndex: 0 },
+                    { question: "माउंट एवरेस्ट किस देश में स्थित है?", options: ["भारत", "नेपाल", "चीन", "भूटान"], correctIndex: 1 },
+                    { question: "भारत की राजधानी दिल्ली किस नदी के किनारे बसी है?", options: ["गंगा", "यमुना", "सरस्वती", "ब्रह्मपुत्र"], correctIndex: 1 },
+                    { question: "रक्त का थक्का जमाने में कौन-सा विटामिन सहायक है?", options: ["विटामिन A", "विटामिन B", "विटामिन C", "विटामिन K"], correctIndex: 3 },
+                    { question: "आजाद हिंद फौज की स्थापना किसने की थी?", options: ["भगत सिंह", "सुभाष चंद्र बोस", "चंद्रशेखर आजाद", "गांधी जी"], correctIndex: 1 },
+                    { question: "भारत में पहली रेलगाड़ी कब चली थी?", options: ["1853", "1857", "1905", "1947"], correctIndex: 0 },
+                    { question: "राष्ट्रीय विज्ञान दिवस कब मनाया जाता है?", options: ["28 फरवरी", "5 सितंबर", "14 नवंबर", "26 जनवरी"], correctIndex: 0 },
+                    { question: "लोहा पुरुष के नाम से किसे जाना जाता है?", options: ["महात्मा गांधी", "सरदार वल्लभभाई पटेल", "सुभाष चंद्र बोस", "बाल गंगाधर तिलक"], correctIndex: 1 },
+                    { question: "गिर राष्ट्रीय उद्यान किस राज्य में स्थित है?", options: ["राजस्थान", "गुजरात", "मध्य प्रदेश", "महाराष्ट्र"], correctIndex: 1 },
+                    { question: "भारत का सर्वोच्च नागरिक सम्मान कौन-सा है?", options: ["पद्म श्री", "पद्म भूषण", "भारत रत्न", "अशोक चक्र"], correctIndex: 2 },
+                    { question: "क्षेत्रफल की दृष्टि से भारत का सबसे बड़ा राज्य कौन-सा है?", options: ["महाराष्ट्र", "उत्तर प्रदेश", "राजस्थान", "मध्य प्रदेश"], correctIndex: 2 },
+                    { question: "कथकली किस राज्य का प्रसिद्ध शास्त्रीय नृत्य है?", options: ["तमिलनाडु", "केरल", "ओडिशा", "असम"], correctIndex: 1 },
+                    { question: "संयुक्त राष्ट्र संघ (UNO) का मुख्यालय कहाँ है?", options: ["जेनेवा", "पेरिस", "न्यूयॉर्क", "लंदन"], correctIndex: 2 }
+                ]
+            },
+            {
+                key: "hindi",
+                section: "सेक्शन 4: हिंदी / अंग्रेज़ी",
+                shortSection: "हिंदी/अंग्रेज़ी",
+                questions: [
+                    { question: "'कमल' शब्द का सही पर्यायवाची शब्द कौन-सा है?", options: ["पंकज", "नभ", "समीर", "दिवाकर"], correctIndex: 0 },
+                    { question: "'आँखें दिखाना' मुहावरे का सही अर्थ क्या है?", options: ["प्यार करना", "गुस्से से देखना", "मदद करना", "भाग जाना"], correctIndex: 1 },
+                    { question: "निम्नलिखित में से 'Rapid' शब्द का सही पर्यायवाची (Synonym) चुनें:", options: ["Slow", "Fast", "Weak", "Hard"], correctIndex: 1 },
+                    { question: "'अंधेरा' शब्द का विलोम शब्द क्या होगा?", options: ["रात", "उजाला", "काला", "शाम"], correctIndex: 1 },
+                    { question: "'सूर्य' का पर्यायवाची शब्द कौन-सा नहीं है?", options: ["रवि", "भानु", "दिवाकर", "शशि"], correctIndex: 3 },
+                    { question: "Antonym of 'Happy' is:", options: ["Joy", "Sad", "Glad", "Smile"], correctIndex: 1 },
+                    { question: "'नौ दो ग्यारह होना' मुहावरे का अर्थ है:", options: ["जुड़ जाना", "भाग जाना", "गिनती करना", "सो जाना"], correctIndex: 1 },
+                    { question: "हिंदी भाषा की लिपि कौन-सी है?", options: ["रोमन", "देवनागरी", "गुरुमुखी", "फारसी"], correctIndex: 1 },
+                    { question: "Choose the correct spelling:", options: ["Beautifull", "Beautiful", "Beutiful", "Bueatiful"], correctIndex: 1 },
+                    { question: "'जिसके समान कोई दूसरा न हो' उसे क्या कहते हैं?", options: ["अनुपम", "अद्वितीय", "अमर", "अजय"], correctIndex: 1 },
+                    { question: "Singular of 'Children' is:", options: ["Childs", "Child", "Childen", "Childes"], correctIndex: 1 },
+                    { question: "'पुस्तक' शब्द का बहुवचन क्या होगा?", options: ["पुस्तकें", "पुस्तकों", "पुस्तकियाँ", "पुस्तके"], correctIndex: 0 },
+                    { question: "Plural of 'Tooth' is:", options: ["Tooths", "Teeth", "Teeths", "Tooth"], correctIndex: 1 },
+                    { question: "'पवन' शब्द का संधि-विच्छेद क्या होगा?", options: ["प + वन", "पो + अन", "पौ + अन", "पव + न"], correctIndex: 1 },
+                    { question: "Synonym of 'Brave' is:", options: ["Coward", "Courageous", "Weak", "Timid"], correctIndex: 1 },
+                    { question: "'गंगा' शब्द कौन-सी संज्ञा है?", options: ["जातिवाचक", "व्यक्तिवाचक", "भाववाचक", "समूहवाचक"], correctIndex: 1 },
+                    { question: "Antonym of 'Ancient' is:", options: ["Old", "Modern", "Past", "Historic"], correctIndex: 1 },
+                    { question: "'हाथ-पैर फूलना' मुहावरे का अर्थ क्या है?", options: ["मोटा होना", "घबरा जाना", "खुश होना", "थक जाना"], correctIndex: 1 },
+                    { question: "She ___ to school every day.", options: ["go", "goes", "going", "gone"], correctIndex: 1 },
+                    { question: "'अग्नि' का पर्यायवाची शब्द है:", options: ["पावक", "जल", "वायु", "नीर"], correctIndex: 0 },
+                    { question: "Which one is a Noun?", options: ["Run", "Blue", "Table", "Quickly"], correctIndex: 2 },
+                    { question: "'रात' का विलोम शब्द क्या है?", options: ["सुबह", "शाम", "दिन", "दोपहर"], correctIndex: 2 },
+                    { question: "He is ___ honest man.", options: ["a", "an", "the", "no article"], correctIndex: 1 },
+                    { question: "'मीठा' शब्द कौन-सा विशेषण है?", options: ["गुणवाचक", "संख्यावाचक", "परिमाणवाचक", "सार्वनामिक"], correctIndex: 0 },
+                    { question: "Past tense of 'Write' is:", options: ["Writed", "Wrote", "Written", "Writing"], correctIndex: 1 }
+                ]
+            },
+            {
+                key: "jharkhand",
+                section: "सेक्शन 5: झारखंड सामान्य ज्ञान / कंप्यूटर",
+                shortSection: "झारखंड/कंप्यूटर",
+                questions: [
+                    { question: "झारखंड राज्य का गठन किस वर्ष हुआ था?", options: ["1998", "2000", "2001", "2002"], correctIndex: 1 },
+                    { question: "कंप्यूटर का मस्तिष्क (Brain of Computer) किसे कहा जाता है?", options: ["RAM", "Hard Disk", "CPU", "Monitor"], correctIndex: 2 },
+                    { question: "झारखंड की राजधानी क्या है?", options: ["जमशेदपुर", "धनबाद", "राँची", "बोकारो"], correctIndex: 2 },
+                    { question: "झारखंड की उपराजधानी कौन-सी है?", options: ["हजारीबाग", "दुमका", "देवघर", "पलामू"], correctIndex: 1 },
+                    { question: "कंप्यूटर के जनक (Father of Computer) कौन माने जाते हैं?", options: ["चार्ल्स बैबेज", "बिल गेट्स", "एलन ट्यूरिंग", "स्टीव जॉब्स"], correctIndex: 0 },
+                    { question: "टाटा स्टील (TISCO) की स्थापना जमशेदपुर में कब हुई थी?", options: ["1905", "1907", "1911", "1919"], correctIndex: 1 },
+                    { question: "RAM का पूरा नाम क्या है?", options: ["Read Access Memory", "Random Access Memory", "Run Access Memory", "Real Access Memory"], correctIndex: 1 },
+                    { question: "बेतला राष्ट्रीय उद्यान झारखंड के किस जिले में स्थित है?", options: ["राँची", "लातेहार", "चतरा", "गुमला"], correctIndex: 1 },
+                    { question: "WWW का पूरा नाम क्या है?", options: ["World Wide Web", "World Web Wide", "Wide World Web", "Web World Wide"], correctIndex: 0 },
+                    { question: "झारखंड का राजकीय पक्षी कौन-सा है?", options: ["मोर", "कोयल", "तोता", "कबूतर"], correctIndex: 1 },
+                    { question: "निम्न में से कौन-सा एक आउटपुट डिवाइस (Output Device) है?", options: ["कीबोर्ड", "माउस", "मॉनिटर", "स्कैनर"], correctIndex: 2 },
+                    { question: "झारखंड में कुल कितने जिले हैं?", options: ["22", "24", "26", "28"], correctIndex: 1 },
+                    { question: "1 KB (किलोबाइट) में कितने बाइट्स होते हैं?", options: ["1000", "1024", "512", "2048"], correctIndex: 1 },
+                    { question: "बाबा वैद्यनाथ धाम झारखंड के किस जिले में स्थित है?", options: ["दुमका", "देवघर", "गिरिडीह", "जामताड़ा"], correctIndex: 1 },
+                    { question: "कंप्यूटर में 'Copy' करने की शॉर्टकट की (Shortcut Key) क्या है?", options: ["Ctrl + X", "Ctrl + V", "Ctrl + C", "Ctrl + Z"], correctIndex: 2 },
+                    { question: "पार्श्वनाथ (सम्मेद शिखर) पहाड़ी झारखंड के किस जिले में स्थित है?", options: ["धनबाद", "गिरिडीह", "बोकारो", "कोडरमा"], correctIndex: 1 },
+                    { question: "PDF का पूरा नाम क्या है?", options: ["Portable Document Format", "Personal Data File", "Print Document File", "Public Data Format"], correctIndex: 0 },
+                    { question: "हुंडरू जलप्रपात किस नदी पर स्थित है?", options: ["दामोदर", "स्वर्णरेखा", "बढ़ाकर", "कोयल"], correctIndex: 1 },
+                    { question: "निम्नलिखित में से कौन-सा एक इनपुट डिवाइस है?", options: ["प्रिंटर", "स्पीकर", "कीबोर्ड", "मॉनिटर"], correctIndex: 2 },
+                    { question: "बिरसा मुंडा का जन्मस्थान उलीहातू किस जिले में है?", options: ["राँची", "खूँटी", "गुमला", "सिमडेगा"], correctIndex: 1 },
+                    { question: "ROM का पूरा नाम क्या है?", options: ["Read Only Memory", "Random Only Memory", "Run Only Memory", "Real Only Memory"], correctIndex: 0 },
+                    { question: "झारखंड का राजकीय पशु कौन-सा है?", options: ["बाघ", "हाथी", "हिरण", "शेर"], correctIndex: 1 },
+                    { question: "ई-मेल (E-mail) का पूरा नाम क्या है?", options: ["Electric Mail", "Electronic Mail", "Easy Mail", "Express Mail"], correctIndex: 1 },
+                    { question: "कोयला नगरी के नाम से झारखंड का कौन-सा शहर प्रसिद्ध है?", options: ["बोकारो", "धनबाद", "राँची", "जमशेदपुर"], correctIndex: 1 },
+                    { question: "कंप्यूटर में 'Paste' करने की शॉर्टकट की क्या है?", options: ["Ctrl + C", "Ctrl + V", "Ctrl + P", "Ctrl + S"], correctIndex: 1 }
+                ]
+            }
+        ];
+
+        /* ================================================================
+         * B. रैंडमाइज़ेशन और ऐप स्टेट (SHUFFLE & APP STATE)
+         * ================================================================ */
+        // Fisher-Yates Shuffle Algorithm
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // App State
+        let activeSections = []; // Shuffled sections with shuffled questions
+        let currentSectionIdx = 0;
+        let currentQIdxInSection = 0;
+        let totalSeconds = 90 * 60; // 90:00 countdown
+        let timerInterval = null;
+        let isSubmitted = false;
+        let candidateName = "अतिथि";
+
+        // Build fresh randomized test data (section-wise shuffle)
+        function buildRandomizedTest() {
+            activeSections = sectionPools.map(sec => {
+                const shuffledQuestions = shuffleArray(sec.questions).map((q, idx) => ({
+                    ...q,
+                    sectionQNum: idx + 1,
+                    userDraft: null,
+                    savedAnswer: null,
+                    status: "unattempted" // 'unattempted' | 'answered' | 'review' | 'answered-review'
+                }));
+                return {
+                    key: sec.key,
+                    section: sec.section,
+                    shortSection: sec.shortSection,
+                    questions: shuffledQuestions
+                };
+            });
+            currentSectionIdx = 0;
+            currentQIdxInSection = 0;
+        }
+
+        function getTotalQuestionsCount() {
+            return sectionPools.reduce((sum, sec) => sum + sec.questions.length, 0);
+        }
+
+        function getCurrentQuestion() {
+            return activeSections[currentSectionIdx].questions[currentQIdxInSection];
+        }
+
+        /* ================================================================
+         * C. टेस्ट स्टार्ट, टोस्ट और टाइमर (START TEST, TOAST & TIMER)
+         * ================================================================ */
+        // Start Test from Login Screen
+        function startNewTest() {
+            const nameInput = document.getElementById("candidate-name").value.trim();
+            candidateName = nameInput || "अतिथि";
+            document.getElementById("header-user-name").textContent = `परीक्षार्थी: ${candidateName}`;
+
+            buildRandomizedTest();
+            totalSeconds = 90 * 60;
+            isSubmitted = false;
+
+            document.getElementById("login-screen").classList.add("hidden");
+            document.getElementById("app-header").classList.remove("hidden");
+            document.getElementById("app-main").classList.remove("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("quiz-layout").classList.remove("hidden");
+            document.getElementById("header-submit-btn").classList.remove("hidden");
+            document.getElementById("mobile-palette-btn").classList.remove("hidden");
+
+            refreshUI();
+            startTimer();
+            showToast("नया रैंडम मॉक टेस्ट शुरू हो गया!");
+        }
+
+        // DOM Helpers
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("opacity-0");
+            toast.classList.add("opacity-100");
+            setTimeout(() => {
+                toast.classList.remove("opacity-100");
+                toast.classList.add("opacity-0");
+            }, 2200);
+        }
+
+        // Format seconds as MM:SS
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60).toString().padStart(2, "0");
+            const s = (secs % 60).toString().padStart(2, "0");
+            return `${m}:${s}`;
+        }
+
+        // Start Countdown Timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                if (isSubmitted) return;
+                totalSeconds--;
+                updateTimerUI();
+                if (totalSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    showToast("समय समाप्त हो गया! टेस्ट स्वतः सबमिट किया जा रहा है।");
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const display = document.getElementById("timer-display");
+            const box = document.getElementById("timer-box");
+            display.textContent = formatTime(Math.max(0, totalSeconds));
+            if (totalSeconds <= 60) {
+                box.classList.remove("bg-slate-100", "text-slate-700", "border-slate-200");
+                box.classList.add("bg-rose-50", "text-rose-600", "border-rose-200", "timer-warning");
+            } else {
+                box.classList.add("bg-slate-100", "text-slate-700", "border-slate-200");
+                box.classList.remove("bg-rose-50", "text-rose-600", "border-rose-200", "timer-warning");
+            }
+        }
+
+        /* ================================================================
+         * D. UI रेंडरिंग (TABS, QUESTION & PALETTE RENDERING)
+         * ================================================================ */
+        // Render Section Tabs
+        function renderSectionTabs() {
+            const tabsEl = document.getElementById("section-tabs");
+            tabsEl.innerHTML = "";
+            activeSections.forEach((sec, idx) => {
+                const isActive = idx === currentSectionIdx;
+                const answeredCount = sec.questions.filter(q => q.status === "answered" || q.status === "answered-review").length;
+                const reviewCount = sec.questions.filter(q => q.status === "review" || q.status === "answered-review").length;
+
+                let dotColor = "bg-slate-300";
+                if (reviewCount > 0) dotColor = "bg-purple-500";
+                else if (answeredCount === sec.questions.length) dotColor = "bg-emerald-500";
+                else if (answeredCount > 0) dotColor = "bg-amber-400";
+
+                const btn = document.createElement("button");
+                btn.onclick = () => switchSection(idx);
+                btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-2 ${
+                    isActive
+                        ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                }`;
+                btn.innerHTML = `
+                    <span class="w-2 h-2 rounded-full ${isActive ? "bg-white" : dotColor}"></span>
+                    <span>${sec.shortSection}</span>
+                    <span class="text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"}">${answeredCount}/${sec.questions.length}</span>
+                `;
+                tabsEl.appendChild(btn);
+            });
+        }
+
+        // Render Main Question & Options
+        function renderQuestion() {
+            const sec = activeSections[currentSectionIdx];
+            const q = getCurrentQuestion();
+            document.getElementById("current-q-badge").textContent = `प्रश्न ${q.sectionQNum} / ${sec.questions.length}`;
+            document.getElementById("current-section-label").textContent = sec.section;
+            document.getElementById("question-text").textContent = q.question;
+
+            // Update status pill
+            const pill = document.getElementById("current-status-pill");
+            const st = q.status;
+            if (st === "answered") {
+                pill.textContent = "सेव किया गया";
+                pill.className = "px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+            } else if (st === "review") {
+                pill.textContent = "रिव्यु के लिए मार्क";
+                pill.className = "px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200";
+            } else if (st === "answered-review") {
+                pill.textContent = "सेव और रिव्यु दोनों";
+                pill.className = "px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200";
+            } else {
+                pill.textContent = "अटेम्प्ट नहीं किया";
+                pill.className = "px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
+            }
+
+            // Render 4 options
+            const optsContainer = document.getElementById("options-container");
+            optsContainer.innerHTML = "";
+            const labels = ["A", "B", "C", "D"];
+
+            q.options.forEach((optText, optIdx) => {
+                const isSelected = q.userDraft === optIdx;
+                const card = document.createElement("button");
+                card.type = "button";
+                card.onclick = () => selectOption(optIdx);
+                card.className = `w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3.5 group ${
+                    isSelected
+                        ? "border-indigo-600 bg-indigo-50/70 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50"
+                }`;
+                card.innerHTML = `
+                    <span class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 transition ${
+                        isSelected
+                            ? "bg-indigo-600 text-white"
+                            : "bg-slate-100 text-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-700"
+                    }">${labels[optIdx]}</span>
+                    <span class="text-sm sm:text-base font-medium ${isSelected ? "text-indigo-950" : "text-slate-800"}">${optText}</span>
+                    <span class="ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                        isSelected ? "border-indigo-600 bg-indigo-600" : "border-slate-300"
+                    }">
+                        ${isSelected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ""}
+                    </span>
+                `;
+                optsContainer.appendChild(card);
+            });
+
+            // Previous button state
+            const isVeryFirst = currentSectionIdx === 0 && currentQIdxInSection === 0;
+            document.getElementById("prev-btn").disabled = isVeryFirst;
+
+            // Save & Next button label on last question of last section
+            const isVeryLast = currentSectionIdx === activeSections.length - 1 && currentQIdxInSection === sec.questions.length - 1;
+            document.getElementById("save-next-btn").querySelector("span").textContent = isVeryLast ? "सेव करें" : "सेव और अगला";
+        }
+
+        // Render Question Palette (ALL questions of active section + global stats + review list)
+        function renderPalette() {
+            const counts = getStats();
+            document.getElementById("stat-total").textContent = counts.total;
+            document.getElementById("stat-answered").textContent = counts.answered;
+            document.getElementById("stat-review").textContent = counts.review;
+            document.getElementById("stat-remaining").textContent = counts.remaining;
+
+            // Build explicit list of marked-for-review question numbers
+            const reviewTextEl = document.getElementById("review-list-text");
+            if (counts.reviewDetails.length === 0) {
+                reviewTextEl.textContent = "कोई नहीं";
+            } else {
+                reviewTextEl.textContent = counts.reviewDetails.join(", ");
+            }
+
+            // Active Section Title & Count
+            const sec = activeSections[currentSectionIdx];
+            const secAnswered = sec.questions.filter(q => q.status === "answered" || q.status === "answered-review").length;
+            document.getElementById("palette-active-section-title").textContent = sec.section;
+            document.getElementById("palette-active-section-count").textContent = `${secAnswered} / ${sec.questions.length} सेव`;
+
+            // Numbered Question Grid (1..N)
+            const paletteGrid = document.getElementById("palette-grid");
+            paletteGrid.innerHTML = "";
+
+            sec.questions.forEach((q, qIdx) => {
+                const isActive = qIdx === currentQIdxInSection;
+                let btnColor = "bg-slate-200 text-slate-700 hover:bg-slate-300";
+                let extraClass = "";
+
+                if (q.status === "answered") {
+                    btnColor = "bg-emerald-500 text-white hover:bg-emerald-600";
+                } else if (q.status === "review") {
+                    btnColor = "bg-purple-600 text-white hover:bg-purple-700";
+                } else if (q.status === "answered-review") {
+                    btnColor = "bg-purple-600 text-white hover:bg-purple-700";
+                    extraClass = "status-answered-review";
+                }
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.onclick = () => {
+                    jumpToQuestionInSection(qIdx);
+                    closeMobilePalette();
+                };
+                btn.className = `h-11 rounded-xl font-bold text-sm flex items-center justify-center transition ${btnColor} ${extraClass} ${
+                    isActive ? "ring-2 ring-offset-2 ring-indigo-600 scale-105" : ""
+                }`;
+                btn.textContent = q.sectionQNum;
+                paletteGrid.appendChild(btn);
+            });
+
+            // Mirror palette into mobile drawer
+            const mobileContent = document.getElementById("mobile-palette-content");
+            mobileContent.innerHTML = `
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex justify-between">
+                        <span class="text-slate-600 font-medium">कुल प्रश्न</span>
+                        <span class="font-bold text-slate-900">${counts.total}</span>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex justify-between">
+                        <span class="text-emerald-700 font-medium">सेव</span>
+                        <span class="font-bold text-emerald-700">${counts.answered}</span>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-xl p-2.5 flex justify-between">
+                        <span class="text-purple-700 font-medium">रिव्यु</span>
+                        <span class="font-bold text-purple-700">${counts.review}</span>
+                    </div>
+                    <div class="bg-slate-100 border border-slate-200 rounded-xl p-2.5 flex justify-between">
+                        <span class="text-slate-600 font-medium">बाकी</span>
+                        <span class="font-bold text-slate-700">${counts.remaining}</span>
+                    </div>
+                </div>
+                <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3">
+                    <p class="text-xs font-bold text-purple-800 mb-1">रिव्यु के लिए मार्क किए गए प्रश्न:</p>
+                    <p class="text-xs text-purple-700 font-medium">${counts.reviewDetails.length ? counts.reviewDetails.join(", ") : "कोई नहीं"}</p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-slate-800 mb-2.5">${sec.section} (${secAnswered}/${sec.questions.length} सेव)</h4>
+                    <div class="grid grid-cols-5 gap-2 max-h-72 overflow-y-auto pr-1" id="mobile-palette-grid"></div>
+                </div>
+            `;
+            const mobileGrid = document.getElementById("mobile-palette-grid");
+            sec.questions.forEach((q, qIdx) => {
+                const clone = paletteGrid.children[qIdx].cloneNode(true);
+                clone.onclick = () => {
+                    jumpToQuestionInSection(qIdx);
+                    closeMobilePalette();
+                };
+                mobileGrid.appendChild(clone);
+            });
+        }
+
+        function getStats() {
+            let total = 0;
+            let answered = 0;
+            let review = 0;
+            let remaining = 0;
+            const reviewDetails = [];
+
+            activeSections.forEach(sec => {
+                const markedNums = [];
+                sec.questions.forEach(q => {
+                    total++;
+                    if (q.status === "answered") {
+                        answered++;
+                    } else if (q.status === "review" || q.status === "answered-review") {
+                        review++;
+                        markedNums.push(q.sectionQNum);
+                    } else {
+                        remaining++;
+                    }
+                });
+                if (markedNums.length > 0) {
+                    reviewDetails.push(`${sec.shortSection} (${markedNums.join(", ")})`);
+                }
+            });
+
+            return { total, answered, review, remaining, reviewDetails };
+        }
+
+        /* ================================================================
+         * E. यूज़र एक्शन / नेविगेशन हैंडलर्स (BUTTON ACTIONS & NAVIGATION)
+         * ================================================================ */
+        // Interaction Handlers
+        function selectOption(optIdx) {
+            const q = getCurrentQuestion();
+            q.userDraft = optIdx;
+            renderQuestion();
+        }
+
+        function clearResponse() {
+            const q = getCurrentQuestion();
+            q.userDraft = null;
+            q.savedAnswer = null;
+            q.status = "unattempted";
+            showToast("विकल्प हटा दिया गया।");
+            refreshUI();
+        }
+
+        function moveNextQuestion() {
+            const sec = activeSections[currentSectionIdx];
+            if (currentQIdxInSection < sec.questions.length - 1) {
+                currentQIdxInSection++;
+            } else if (currentSectionIdx < activeSections.length - 1) {
+                currentSectionIdx++;
+                currentQIdxInSection = 0;
+            }
+            const nextQ = getCurrentQuestion();
+            nextQ.userDraft = nextQ.savedAnswer;
+        }
+
+        function saveAndNext() {
+            const q = getCurrentQuestion();
+            if (q.userDraft !== null) {
+                q.savedAnswer = q.userDraft;
+                q.status = "answered";
+                showToast(`प्रश्न ${q.sectionQNum} सेव किया गया।`);
+            } else {
+                showToast("कृपया पहले कोई विकल्प चुनें या 'रिव्यु' दबाएँ।");
+            }
+            moveNextQuestion();
+            refreshUI();
+        }
+
+        function markForReviewAndNext() {
+            const q = getCurrentQuestion();
+            if (q.userDraft !== null) {
+                q.savedAnswer = q.userDraft;
+                q.status = "answered-review";
+            } else {
+                q.status = "review";
+            }
+            showToast(`प्रश्न ${q.sectionQNum} रिव्यु के लिए मार्क किया गया।`);
+            moveNextQuestion();
+            refreshUI();
+        }
+
+        function goToPrevious() {
+            const currQ = getCurrentQuestion();
+            currQ.userDraft = currQ.savedAnswer;
+
+            if (currentQIdxInSection > 0) {
+                currentQIdxInSection--;
+            } else if (currentSectionIdx > 0) {
+                currentSectionIdx--;
+                currentQIdxInSection = activeSections[currentSectionIdx].questions.length - 1;
+            }
+            const prevQ = getCurrentQuestion();
+            prevQ.userDraft = prevQ.savedAnswer;
+            refreshUI();
+        }
+
+        function switchSection(secIdx) {
+            const currQ = getCurrentQuestion();
+            currQ.userDraft = currQ.savedAnswer;
+            currentSectionIdx = secIdx;
+            currentQIdxInSection = 0;
+            const nextQ = getCurrentQuestion();
+            nextQ.userDraft = nextQ.savedAnswer;
+            refreshUI();
+        }
+
+        function jumpToQuestionInSection(qIdx) {
+            const currQ = getCurrentQuestion();
+            currQ.userDraft = currQ.savedAnswer;
+            currentQIdxInSection = qIdx;
+            const nextQ = getCurrentQuestion();
+            nextQ.userDraft = nextQ.savedAnswer;
+            refreshUI();
+        }
+
+        function refreshUI() {
+            renderSectionTabs();
+            renderQuestion();
+            renderPalette();
+            try {
+                if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+            } catch (e) {}
+        }
+
+        /* ================================================================
+         * F. मोबाइल ड्रॉअर और सबमिट मोडल (MOBILE DRAWER & SUBMIT MODAL)
+         * ================================================================ */
+        // Mobile Palette Drawer
+        function toggleMobilePalette() {
+            const drawer = document.getElementById("mobile-palette-drawer");
+            const overlay = document.getElementById("mobile-palette-overlay");
+            const isOpen = !drawer.classList.contains("translate-x-full");
+            if (isOpen) {
+                closeMobilePalette();
+            } else {
+                drawer.classList.remove("translate-x-full");
+                overlay.classList.remove("hidden");
+            }
+        }
+
+        function closeMobilePalette() {
+            document.getElementById("mobile-palette-drawer").classList.add("translate-x-full");
+            document.getElementById("mobile-palette-overlay").classList.add("hidden");
+        }
+
+        // Submit Modal
+        function openSubmitModal() {
+            const counts = getStats();
+            document.getElementById("modal-answered").textContent = counts.answered;
+            document.getElementById("modal-review").textContent = counts.review;
+            document.getElementById("modal-remaining").textContent = counts.remaining;
+            const modal = document.getElementById("submit-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeSubmitModal() {
+            const modal = document.getElementById("submit-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        /* ================================================================
+         * G. रिज़ल्ट कैलकुलेशन और रीस्टार्ट (SUBMIT & RESULT CALCULATION)
+         * ================================================================ */
+        // Submit Test & Calculate Result
+        function submitTest() {
+            isSubmitted = true;
+            clearInterval(timerInterval);
+            closeSubmitModal();
+
+            // Capture current question selection if any was unsaved
+            const currQ = getCurrentQuestion();
+            if (currQ.userDraft !== null && currQ.savedAnswer === null) {
+                currQ.savedAnswer = currQ.userDraft;
+            }
+
+            let totalQ = 0;
+            let correct = 0;
+            let wrong = 0;
+
+            const breakdownEl = document.getElementById("result-breakdown");
+            breakdownEl.innerHTML = "";
+
+            activeSections.forEach(sec => {
+                let secCorrect = 0;
+                const secHeader = document.createElement("div");
+                secHeader.className = "pt-2";
+                secHeader.innerHTML = `<h4 class="text-sm font-bold text-indigo-800 bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-2">${sec.section}</h4>`;
+                breakdownEl.appendChild(secHeader);
+
+                sec.questions.forEach(q => {
+                    totalQ++;
+                    const chosen = q.savedAnswer;
+                    const isCorrect = chosen === q.correctIndex;
+                    let statusBadge = "";
+                    let borderClass = "border-slate-200 bg-slate-50";
+
+                    if (chosen === null) {
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">अटेम्प्ट नहीं किया</span>`;
+                    } else if (isCorrect) {
+                        correct++;
+                        secCorrect++;
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">सही उत्तर (+1)</span>`;
+                        borderClass = "border-emerald-200 bg-emerald-50/40";
+                    } else {
+                        wrong++;
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">गलत उत्तर</span>`;
+                        borderClass = "border-rose-200 bg-rose-50/40";
+                    }
+
+                    const card = document.createElement("div");
+                    card.className = `rounded-2xl border p-4 sm:p-5 ${borderClass}`;
+                    card.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">${sec.shortSection} • प्रश्न ${q.sectionQNum}</span>
+                            ${statusBadge}
+                        </div>
+                        <p class="font-semibold text-slate-900 mb-3 text-sm sm:text-base">${q.question}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                            <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+                                <span class="text-slate-500">आपका उत्तर: </span>
+                                <span class="font-bold ${chosen === null ? "text-slate-500" : isCorrect ? "text-emerald-700" : "text-rose-600"}">
+                                    ${chosen === null ? "छोड़ा गया" : q.options[chosen]}
+                                </span>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                                <span class="text-emerald-700">सही उत्तर: </span>
+                                <span class="font-bold text-emerald-800">${q.options[q.correctIndex]}</span>
+                            </div>
+                        </div>
+                    `;
+                    breakdownEl.appendChild(card);
+                });
+            });
+
+            const attempted = correct + wrong;
+            const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+            document.getElementById("res-score").textContent = `${correct}/${totalQ}`;
+            document.getElementById("res-correct").textContent = correct;
+            document.getElementById("res-wrong").textContent = wrong;
+            document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+
+            // Hide quiz layout & header submit button, show results
+            document.getElementById("quiz-layout").classList.add("hidden");
+            document.getElementById("header-submit-btn").classList.add("hidden");
+            document.getElementById("mobile-palette-btn").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            try {
+                if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+            } catch (e) {}
+        }
+
+        // Restart Test (Fresh Shuffle)
+        function restartTest() {
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("app-header").classList.add("hidden");
+            document.getElementById("app-main").classList.add("hidden");
+            document.getElementById("login-screen").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            try {
+                if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+            } catch (e) {}
+        }
+
+        // Initialize App on Load
+        window.onload = function () {
+            document.getElementById("login-total-q").textContent = getTotalQuestionsCount();
+            try {
+                if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+            } catch (e) {}
+        };
+    </script>
+</body>
+</html>
